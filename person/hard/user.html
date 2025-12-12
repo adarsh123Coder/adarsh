@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Feed - BlockWrite</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-brand"><i class="fas fa-pen-fancy"></i> BlockWrite</div>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i> Dark</button>
+</nav>
+
+<div class="container">
+    <h2><i class="fas fa-globe"></i> Global Feed</h2>
+    <p>Discover inspiring stories from our community</p>
+    <div id="globalBlogList" class="blog-list"></div>
+    
+    <button class="btn btn-primary full-width" onclick="location.href='write.html'"><i class="fas fa-feather-alt"></i> Create New Blog</button>
+    <button class="btn btn-secondary full-width" onclick="location.href='my_blogs.html'"><i class="fas fa-book"></i> My Blogs</button>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.querySelector('.theme-toggle');
+        
+        if (body.classList.contains('light-theme')) {
+            body.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+            btn.innerHTML = '<i class="fas fa-moon"></i> Dark';
+        } else {
+            body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+            btn.innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            document.querySelector('.theme-toggle').innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    });
+
+    const SUPABASE_URL = "https://dstxcwwmamvxicyyiezl.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzdHhjd3dtYW12eGljeXlpZXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyODU4NjEsImV4cCI6MjA4MDg2MTg2MX0.n15VIU4ZM_BJlj4sKNjcGq0M_vFgGiLZoNcveOxorg8";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function loadGlobalBlogs() {
+        let list = document.getElementById("globalBlogList");
+
+        let { data, error } = await supabase
+            .from("blogs")
+            .select("title, content, author_name, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            list.innerHTML = "<div style='color: var(--text-secondary);'>Error loading blogs.</div>";
+            return;
+        }
+
+        list.innerHTML = "";
+        
+        if (data.length === 0) {
+            list.innerHTML = "<div style='color: var(--text-secondary); text-align: center; padding: 40px;'><i class='fas fa-feather-alt' style='font-size: 48px; margin-bottom: 10px; display: block;'></i>Be the first to write a blog! 🚀</div>";
+            return;
+        }
+
+        data.forEach(blog => {
+            let box = document.createElement("div");
+            box.className = "blog-card";
+            box.innerHTML = `
+                <h3>${blog.title}</h3>
+                <p class="meta"><i class="fas fa-user"></i> ${blog.author_name || 'Anonymous'} • <i class="fas fa-calendar"></i> ${new Date(blog.created_at).toLocaleDateString()}</p>
+                <p>${blog.content.substring(0, 150)}...</p>
+            `;
+            list.appendChild(box);
+        });
+    }
+
+    loadGlobalBlogs();
+</script>
+
+</body>
+</html>

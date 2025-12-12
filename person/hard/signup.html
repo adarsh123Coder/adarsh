@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - BlockWrite</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-brand"><i class="fas fa-pen-fancy"></i> BlockWrite</div>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i> Dark</button>
+</nav>
+
+<div class="container">
+    <h2><i class="fas fa-user-plus"></i> Create Your Account</h2>
+    <p>Join our community of professional writers and creators</p>
+
+    <input id="name" class="input" placeholder="Full Name" autocomplete="name">
+    <input id="email" class="input" placeholder="Email Address" type="email" autocomplete="email">
+    <input id="pass" class="input" placeholder="Password (6+ characters)" type="password" autocomplete="new-password">
+
+    <button id="signupBtn" class="btn btn-primary full-width" onclick="signup()"><i class="fas fa-lock"></i> Create Account</button>
+
+    <p style="text-align: center; margin-top: 20px; color: var(--text-secondary);">
+        Already have an account? <a href="login.html" class="link">Sign In Here</a>
+    </p>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.querySelector('.theme-toggle');
+        
+        if (body.classList.contains('light-theme')) {
+            body.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+            btn.innerHTML = '<i class="fas fa-moon"></i> Dark';
+        } else {
+            body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+            btn.innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            document.querySelector('.theme-toggle').innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    });
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        let icon = 'ℹ';
+        if (type === 'success') icon = '✓';
+        else if (type === 'error') icon = '✕';
+        
+        toast.innerHTML = `
+            <span>${icon}</span>
+            <span>${message}</span>
+            <span class="toast-close" onclick="this.parentElement.remove()">✕</span>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.classList.add('slide-out');
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    const SUPABASE_URL = "https://dstxcwwmamvxicyyiezl.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRzdHhjd3dtYW12eGljeXlpZXpsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUyODU4NjEsImV4cCI6MjA4MDg2MTg2MX0.n15VIU4ZM_BJlj4sKNjcGq0M_vFgGiLZoNcveOxorg8";
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function createUser(name, email, password) {
+        return await supabase.from("users").insert([{ name, email, password }]);
+    }
+
+    async function signup() {
+        let n = document.getElementById("name").value.trim();
+        let e = document.getElementById("email").value.trim();
+        let p = document.getElementById("pass").value;
+
+        if (!n || !e || !p) {
+            showToast("Please fill all fields", "error");
+            return;
+        }
+        if (p.length < 6) {
+            showToast("Password must be 6+ characters", "error");
+            return;
+        }
+
+        const btn = document.getElementById("signupBtn");
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="spinner"></i> Creating account...';
+        btn.disabled = true;
+
+        try {
+            // Add 5 second timeout for API call
+            const timeoutPromise = new Promise((_, reject) => 
+                setTimeout(() => reject(new Error("Request timeout - please try again")), 5000)
+            );
+            
+            const createPromise = createUser(n, e, p);
+            const res = await Promise.race([createPromise, timeoutPromise]);
+
+            if (res.error) {
+                showToast("Error: " + res.error.message, "error");
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            } else {
+                showToast("Account created! Redirecting to login...", "success");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1500);
+            }
+        } catch (err) {
+            showToast("Error: " + (err.message || "Something went wrong"), "error");
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockWrite - Premium Blog Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="nav">
+    <div class="nav-brand"><i class="fas fa-pen-fancy"></i> BlockWrite</div>
+    <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i> Dark</button>
+</nav>
+
+<div class="container" style="text-align: center;">
+    <h2><i class="fas fa-book-open"></i> Ready to Share Your Story?</h2>
+    <p>Join a community of professional bloggers and creators. Craft, publish, and connect.</p>
+
+    <button class="btn btn-primary full-width" onclick="location.href='signup.html'"><i class="fas fa-user-plus"></i> Create Account</button>
+    
+    <p style="margin-top: 25px; color: var(--text-secondary);">
+        Already have an account? <a href="login.html" class="link"><i class="fas fa-arrow-right"></i> Sign In</a>
+    </p>
+</div>
+
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.querySelector('.theme-toggle');
+        
+        if (body.classList.contains('light-theme')) {
+            body.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+            btn.innerHTML = '<i class="fas fa-moon"></i> Dark';
+        } else {
+            body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+            btn.innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            document.querySelector('.theme-toggle').innerHTML = '<i class="fas fa-sun"></i> Light';
+        }
+    });
+</script>
+
+</body>
+</html>
